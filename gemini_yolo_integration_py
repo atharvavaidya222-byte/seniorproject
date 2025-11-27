@@ -57,7 +57,7 @@ locale.getpreferredencoding = lambda: "UTF-8"
 !pip install gTTS requests
 from gtts import gTTS
 import os
-API_KEY = 'fda6e628a7cf49cf2107fa7cb5ae3e35'
+API_KEY = '---------'
 
 def get_weather(city):
     endpoint = "http://api.openweathermap.org/data/2.5/weather"
