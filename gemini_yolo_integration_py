@@ -1,0 +1,101 @@
+%% install dependencies
+%pip install ultralytics
+import ultralytics
+ultralytics.checks()
+
+
+%% Pre-trained YOLOv8 Model
+from ultralytics import YOLO
+
+# Load a model
+model = YOLO('yolov8n.yaml')  # build a new model from scratch
+model = YOLO('yolov8n.pt')  # load a pretrained model (recommended for training)
+
+# Use the model
+results = model.train(data='coco8.yaml', epochs=3)  # train the model
+results = model.val()  # evaluate model performance on the validation set
+results = model('https://ultralytics.com/images/bus.jpg')  # predict on an image
+results = model.export(format='onnx')  # export the model to ONNX format
+
+# Load YOLOv8n, train it on COCO128 for 3 epochs and predict an image with it
+from ultralytics import YOLO
+
+model = YOLO('yolov8n.pt')  # load a pretrained YOLOv8n detection model
+model.train(data='coco8.yaml', epochs=3)  # train the model
+model('pic2.PNG')  # predict on an image
+results = model('pic2.PNG')  # save image
+for result in results:
+  result.save(filename="result.jpg")
+
+gem_api_key = "-------" # calling and integrating gemini into the saved file image
+import google.generativeai as genai
+genai.configure(api_key=gem_api_key)
+sample_file = genai.upload_file(path=file_to_review,
+                            display_name="sidewalk")
+print(f"Uploaded file '{sample_file.display_name}' as: {sample_file.uri}")
+gem_prompt = "Act as a Safety Inspector. Analyze the visual scene and provide a clear, factual description with a focus on identifying potential hazards or obstacles that could impact someone walking through the area. Use environmental clues to determine the status of vehicles and assess the surrounding conditions. Offer recommendations that are practical and relevant for the person walking, such as cautioning them about specific hazards they can avoid or navigate around. Avoid suggestions that require action beyond what a pedestrian can do while walking, like maintenance or drainage improvements. Assign probabilities to uncertain elements and note any potential dangers with clear guidance on how to avoid them. At the end of your analysis, provide a concise text-to-speech summary that includes all the key points. This summary should be clear, actionable, and relevant to the pedestrian navigating the scene. Make your analysis your self, and your ouput should only be the text to speech. The text-to-speech as I stated should be concise, and only the utmost important information"
+model = genai.GenerativeModel("gemini-1.5-flash")
+response = model.generate_content([sample_file, gem_prompt])
+print(response.text)
+
+
+import locale
+locale.getpreferredencoding = lambda: "UTF-8"
+!pip install gTTS requests # install text-to-speech for user accesibility.
+from gtts import gTTS
+import os
+
+tts = gTTS(response.text)
+
+tts.save("output.mp3")
+
+os.system("mpg321 gemini_output.mp3")
+
+import requests
+import locale
+locale.getpreferredencoding = lambda: "UTF-8"
+!pip install gTTS requests
+from gtts import gTTS
+import os
+API_KEY = 'fda6e628a7cf49cf2107fa7cb5ae3e35'
+
+def get_weather(city):
+    endpoint = "http://api.openweathermap.org/data/2.5/weather"
+    params = {
+        'q': city,
+        'appid': API_KEY,
+        'units': 'metric'
+    }
+
+
+    response = requests.get(endpoint, params=params)
+
+    # If the response is successful
+    if response.status_code == 200:
+        data = response.json()
+        # Extracting specific data
+        main = data['main']
+        temperature = main['temp']
+        weather_desc = data['weather'][0]['description']
+
+        # Forming a sentence for text-to-speech output
+        sentence = f"The current temperature in {city} is {temperature} degrees Celsius, and the weather is described as {weather_desc}."
+
+        # Convert sentence to speech using gTTS
+        tts = gTTS(text=sentence, lang='en')
+
+        # Save the speech as an MP3 file
+        tts.save("weather_report.mp3")
+
+        print("MP3 file saved as weather_report.mp3")
+
+    else:
+
+        print("Error in HTTP request")
+
+#example
+get_weather("Virginia Beach")
+
+
+
+
